@@ -2,7 +2,7 @@
 
 <!-- Feature Name -->
 
-Dashboard UI — Phase 1 (layout scaffold)
+Dashboard UI — Phase 2 (sidebar)
 
 ## Status
 
@@ -14,22 +14,23 @@ Completed
 
 <!-- Goals & requirements -->
 
-Phase 1 of 3 for the dashboard UI layout (see @context/features/dashboard-phase-1-spec.md):
+Phase 2 of 3 for the dashboard UI layout (see @context/features/dashboard-phase-2-spec.md):
 
-- Initialize ShadCN UI and install needed components
-- Add the dashboard route at `/dashboard`
-- Build the main dashboard layout and any global styles
-- Dark mode by default
-- Top bar with search and a "New item" button (display only, non-functional)
-- Placeholder sidebar and main area — just an `h2` reading "Sidebar" and "Main" for now
+- Collapsible sidebar
+- Items/types with links to /items/TYPE (e.g. items/snippets)
+- Favorite collections
+- Most recent collections
+- User avatar area at the bottom
+- Drawer icon to open/close sidebar
+- Always a drawer on mobile view
 
 ## Notes
 
 <!-- Any extra notes -->
 
 - Reference screenshot: @context/screenshots/dashboard-ui-main.png
-- Use @src/lib/mock-data.ts as the data source
-- Later phases: @context/features/dashboard-phase-2-spec.md, @context/features/dashboard-phase-3-spec.md
+- Use @src/lib/mock-data.ts as the data source (import directly until the database is implemented)
+- Related phases: @context/features/dashboard-phase-1-spec.md, @context/features/dashboard-phase-3-spec.md
 
 ## History
 
@@ -41,3 +42,7 @@ Phase 1 of 3 for the dashboard UI layout (see @context/features/dashboard-phase-
 - Dashboard Phase 1: initialized shadcn/ui (base-nova, Base UI + lucide), added button + input components
 - Dashboard Phase 1: set dark mode as default and updated root metadata to DevStash
 - Dashboard Phase 1: built `/dashboard` route with top bar (display-only search + "New item") and placeholder sidebar/main areas; build and lint pass
+- Dashboard Phase 1: completed and merged to main
+- Dashboard Phase 2: built collapsible desktop sidebar (`Sidebar`) with Library (item types linking to `/items/TYPE`), favorite collections, recent collections, Pro upgrade card, and bottom user avatar area
+- Dashboard Phase 2: added `DashboardShell` client wrapper managing sidebar collapse (icon rail) and mobile drawer (overlay + slide-in, closes on overlay click/Escape/navigation)
+- Dashboard Phase 2: added TopBar toggles — mobile drawer button and desktop collapse button; build and lint pass

@@ -1,0 +1,254 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Code2,
+  File,
+  FileText,
+  Image as ImageIcon,
+  LayoutGrid,
+  Link as LinkIcon,
+  type LucideIcon,
+  Plus,
+  Settings,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
+
+import { cn } from "cn";
+import { Button } from "@/components/ui/button";
+import {
+  collections,
+  currentUser,
+  itemTypes,
+  items,
+  type MockItemType,
+} from "@/lib/mock-data";
+
+/** Maps the icon name stored on each item type to its lucide component. */
+const typeIconMap: Record<string, LucideIcon> = {
+  Code2,
+  Sparkles,
+  FileText,
+  Terminal,
+  File,
+  Image: ImageIcon,
+  Link: LinkIcon,
+};
+
+/** Route segment for an item type, e.g. "Snippet" -> "snippets". */
+function typeHref(type: MockItemType) {
+  return `/items/${type.name.toLowerCase()}s`;
+}
+
+interface SidebarProps {
+  /** Icon-only rail when true (desktop collapsed state). */
+  collapsed?: boolean;
+  /** Called after any navigation link is clicked (used to close the mobile drawer). */
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
+  const pathname = usePathname();
+  const favoriteCollections = collections.filter((c) => c.isFavorite);
+
+  return (
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-2">
+        {/* Library */}
+        <SectionLabel collapsed={collapsed}>Library</SectionLabel>
+
+        <NavRow
+          href="/dashboard"
+          icon={LayoutGrid}
+          label="All items"
+          count={items.length}
+          active={pathname === "/dashboard"}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+        />
+
+        {itemTypes.map((type) => {
+          const href = typeHref(type);
+          return (
+            <NavRow
+              key={type.id}
+              href={href}
+              icon={typeIconMap[type.icon] ?? File}
+              iconColor={type.color}
+              label={type.name}
+              count={items.filter((i) => i.typeId === type.id).length}
+              active={pathname === href}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+            />
+          );
+        })}
+
+        {/* Favorite collections */}
+        {favoriteCollections.length > 0 && (
+          <>
+            <SectionLabel collapsed={collapsed}>Favorites</SectionLabel>
+            {favoriteCollections.map((collection) => (
+              <NavRow
+                key={collection.id}
+                href={`/collections/${collection.id}`}
+                dotColor={collection.color}
+                label={collection.name}
+                count={collection.itemCount}
+                active={pathname === `/collections/${collection.id}`}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </>
+        )}
+
+        {/* Most recent collections */}
+        <SectionLabel collapsed={collapsed} action={!collapsed ? <Plus className="size-4" /> : undefined}>
+          Collections
+        </SectionLabel>
+        {collections.map((collection) => (
+          <NavRow
+            key={collection.id}
+            href={`/collections/${collection.id}`}
+            dotColor={collection.color}
+            label={collection.name}
+            count={collection.itemCount}
+            active={pathname === `/collections/${collection.id}`}
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+          />
+        ))}
+
+        {/* Pro upgrade card */}
+        {!collapsed && !currentUser.isPro && (
+          <div className="mt-4 rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-3">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Sparkles className="size-4 text-primary" />
+              Pro workspace
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Unlock AI tagging, unlimited items, and custom types.
+            </p>
+            <Button size="sm" className="mt-3 w-full">
+              Upgrade to Pro
+            </Button>
+          </div>
+        )}
+      </nav>
+
+      {/* User area */}
+      <div className="border-t border-sidebar-border p-2">
+        <div
+          className={cn(
+            "flex items-center gap-2 rounded-md p-1.5",
+            collapsed && "justify-center"
+          )}
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+            {currentUser.initials}
+          </span>
+          {!collapsed && (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{currentUser.name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {currentUser.isPro ? "Pro plan" : "Free plan"}
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Settings"
+                className="shrink-0 text-muted-foreground"
+              >
+                <Settings />
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SectionLabel({
+  children,
+  collapsed,
+  action,
+}: {
+  children: React.ReactNode;
+  collapsed: boolean;
+  action?: React.ReactNode;
+}) {
+  if (collapsed) {
+    return <div className="mx-auto my-2 h-px w-6 bg-sidebar-border" />;
+  }
+  return (
+    <div className="flex items-center justify-between px-2 pt-4 pb-1">
+      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        {children}
+      </span>
+      {action && <span className="text-muted-foreground">{action}</span>}
+    </div>
+  );
+}
+
+interface NavRowProps {
+  href: string;
+  label: string;
+  count?: number;
+  active?: boolean;
+  collapsed?: boolean;
+  icon?: LucideIcon;
+  iconColor?: string;
+  dotColor?: string;
+  onNavigate?: () => void;
+}
+
+function NavRow({
+  href,
+  label,
+  count,
+  active,
+  collapsed,
+  icon: Icon,
+  iconColor,
+  dotColor,
+  onNavigate,
+}: NavRowProps) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors",
+        collapsed && "justify-center px-0",
+        active
+          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+      )}
+    >
+      {Icon ? (
+        <Icon className="size-4 shrink-0" style={iconColor ? { color: iconColor } : undefined} />
+      ) : (
+        <span
+          className="size-2 shrink-0 rounded-full"
+          style={dotColor ? { backgroundColor: dotColor } : undefined}
+        />
+      )}
+      {!collapsed && (
+        <>
+          <span className="flex-1 truncate">{label}</span>
+          {count != null && (
+            <span className="text-xs text-muted-foreground">{count}</span>
+          )}
+        </>
+      )}
+    </Link>
+  );
+}
