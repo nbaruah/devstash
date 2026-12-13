@@ -1,15 +1,35 @@
-import { Plus, Search } from "lucide-react";
+import { Menu, PanelLeft, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+interface TopBarProps {
+  /** Desktop sidebar collapsed state (controls the toggle's label). */
+  collapsed?: boolean;
+  /** Toggle the desktop sidebar between full and icon-rail. */
+  onToggleCollapse?: () => void;
+  /** Open the mobile sidebar drawer. */
+  onOpenMobile?: () => void;
+}
+
 /**
- * Dashboard top bar. Display-only for phase 1 — the search field and the
- * "New item" button are not wired to any behavior yet.
+ * Dashboard top bar. The search field and the "New item" button remain
+ * display-only; the sidebar toggles are wired up in phase 2.
  */
-export function TopBar() {
+export function TopBar({ collapsed, onToggleCollapse, onOpenMobile }: TopBarProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 border-b border-border px-4">
+      {/* Mobile drawer toggle */}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Open sidebar"
+        className="md:hidden"
+        onClick={onOpenMobile}
+      >
+        <Menu />
+      </Button>
+
       {/* Brand */}
       <div className="flex items-center gap-2 font-semibold">
         <span className="flex size-7 items-center justify-center rounded-md bg-primary text-sm text-primary-foreground">
@@ -17,6 +37,18 @@ export function TopBar() {
         </span>
         <span className="hidden sm:inline">DevStash</span>
       </div>
+
+      {/* Desktop collapse toggle */}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-pressed={collapsed}
+        className="hidden md:inline-flex"
+        onClick={onToggleCollapse}
+      >
+        <PanelLeft />
+      </Button>
 
       {/* Search (display only) */}
       <div className="relative mx-auto w-full max-w-xl">
