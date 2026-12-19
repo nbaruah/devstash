@@ -2,7 +2,7 @@
 
 <!-- Feature Name -->
 
-Dashboard UI — Phase 3 (main content area)
+Database — Neon PostgreSQL + Prisma setup
 
 ## Status
 
@@ -14,21 +14,23 @@ Completed
 
 <!-- Goals & requirements -->
 
-Phase 3 of 3 for the dashboard UI layout (see @context/features/dashboard-phase-3-spec.md):
+Set up Prisma ORM with a Neon (serverless) PostgreSQL database (see @context/features/database-spec.md):
 
-- Build out the main content area to the right of the sidebar
-- 4 stats cards at the top: total items, collections, favorite items, favorite collections
-- Recent collections
-- Pinned items
-- 10 most recent items
+- Use Neon PostgreSQL (serverless)
+- Use Prisma 7 (has breaking changes — read the upgrade guide first)
+- Create the initial schema from the data models in @context/project-overview.md (will evolve)
+- Include NextAuth models (Account, Session, VerificationToken)
+- Add appropriate indexes and cascade deletes
+- Always create migrations (`prisma migrate dev`); never push directly unless specified
 
 ## Notes
 
 <!-- Any extra notes -->
 
-- Reference screenshot: @context/screenshots/dashboard-ui-main.png
-- Use @src/lib/mock-data.ts as the data source (import directly until the database is implemented)
-- Related phases: @context/features/dashboard-phase-1-spec.md, @context/features/dashboard-phase-2-spec.md
+- Data models: @context/project-overview.md
+- Prisma 7 upgrade guide: https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7
+- Prisma Postgres quickstart: https://www.prisma.io/docs/getting-started/prisma-orm/quickstart/prisma-postgres
+- Branching: a dev branch in `DATABASE_URL` and a separate production branch
 
 ## History
 
@@ -48,3 +50,10 @@ Phase 3 of 3 for the dashboard UI layout (see @context/features/dashboard-phase-
 - Dashboard Phase 3: built the main content area (`page.tsx`) — header with greeting + display-only Import/Add item, stats cards, collections, pinned items, recent items
 - Dashboard Phase 3: added `StatsCards` (total items, collections, favorite items, favorite collections from mock data), `CollectionCard`, and `ItemCard` (type icon, pin/favorite, tags, relative time)
 - Dashboard Phase 3: added shared `lib/item-types.ts` helper (refactored `Sidebar` to use it) and `lib/format.ts` (relative time + greeting); build and lint pass
+- Dashboard Phase 3: completed and merged to main
+- Database: installed Prisma 7 (pinned to ^7.10.1) with `@prisma/adapter-pg` + `pg` for Neon; added `prisma.config.ts` (Prisma 7 config-based datasource + migrations/seed)
+- Database: authored `prisma/schema.prisma` — app models (User, Item, ItemType, Collection, Tag, ItemTag) + NextAuth models (Account, Session, VerificationToken) with FK indexes and cascade/restrict/set-null deletes
+- Database: generated client to `src/generated/prisma` (gitignored) and added `src/lib/prisma.ts` singleton with the driver adapter
+- Database: created and applied initial migration `20261219090458_init` to the Neon dev branch; verified all tables and migrate status
+- Database: added `prisma/seed.ts` (seeds the 7 system item types idempotently from mock-data) and ran it; added `scripts/test-db.ts` connectivity check
+- Database: added `.env.example`, gitignored generated client + `.env` (kept `.env.example`), and added `db:*` / `test:db` npm scripts; build and lint pass
