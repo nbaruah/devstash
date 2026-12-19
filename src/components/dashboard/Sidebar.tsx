@@ -2,45 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Code2,
-  File,
-  FileText,
-  Image as ImageIcon,
-  LayoutGrid,
-  Link as LinkIcon,
-  type LucideIcon,
-  Plus,
-  Settings,
-  Sparkles,
-  Terminal,
-} from "lucide-react";
+import { LayoutGrid, type LucideIcon, Plus, Settings, Sparkles } from "lucide-react";
 
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import {
-  collections,
-  currentUser,
-  itemTypes,
-  items,
-  type MockItemType,
-} from "@/lib/mock-data";
-
-/** Maps the icon name stored on each item type to its lucide component. */
-const typeIconMap: Record<string, LucideIcon> = {
-  Code2,
-  Sparkles,
-  FileText,
-  Terminal,
-  File,
-  Image: ImageIcon,
-  Link: LinkIcon,
-};
-
-/** Route segment for an item type, e.g. "Snippet" -> "snippets". */
-function typeHref(type: MockItemType) {
-  return `/items/${type.name.toLowerCase()}s`;
-}
+import { getTypeIcon, typeHref } from "@/lib/item-types";
+import { collections, currentUser, itemTypes, items } from "@/lib/mock-data";
 
 interface SidebarProps {
   /** Icon-only rail when true (desktop collapsed state). */
@@ -75,7 +42,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
             <NavRow
               key={type.id}
               href={href}
-              icon={typeIconMap[type.icon] ?? File}
+              icon={getTypeIcon(type.icon)}
               iconColor={type.color}
               label={type.name}
               count={items.filter((i) => i.typeId === type.id).length}
