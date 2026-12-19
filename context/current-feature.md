@@ -2,7 +2,7 @@
 
 <!-- Feature Name -->
 
-Database — Neon PostgreSQL + Prisma setup
+Seed Data — demo user, system types, collections & items
 
 ## Status
 
@@ -14,23 +14,26 @@ Completed
 
 <!-- Goals & requirements -->
 
-Set up Prisma ORM with a Neon (serverless) PostgreSQL database (see @context/features/database-spec.md):
+Expand `prisma/seed.ts` to populate the database with sample data for development and demos (see @context/features/seed-spec.md). Existing seeded data may be overwritten.
 
-- Use Neon PostgreSQL (serverless)
-- Use Prisma 7 (has breaking changes — read the upgrade guide first)
-- Create the initial schema from the data models in @context/project-overview.md (will evolve)
-- Include NextAuth models (Account, Session, VerificationToken)
-- Add appropriate indexes and cascade deletes
-- Always create migrations (`prisma migrate dev`); never push directly unless specified
+- Demo user: `demo@devstash.io`, name "Demo User", password `12345678` hashed with bcryptjs (12 rounds), `isPro: false`, `emailVerified` = now
+- 7 system item types (`isSystem: true`) per the spec table: snippet (Code, #3b82f6), prompt (Sparkles, #8b5cf6), command (Terminal, #f97316), note (StickyNote, #fde047), file (File, #6b7280), image (Image, #ec4899), link (Link, #10b981)
+- Collections with items (all owned by the demo user):
+  - React Patterns — 3 TypeScript snippets
+  - AI Workflows — 3 prompts
+  - DevOps — 1 snippet, 1 command, 2 links (real URLs)
+  - Terminal Commands — 4 commands
+  - Design Resources — 4 links (real URLs)
+- Keep the seed idempotent (safe to re-run)
 
 ## Notes
 
 <!-- Any extra notes -->
 
-- Data models: @context/project-overview.md
-- Prisma 7 upgrade guide: https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7
-- Prisma Postgres quickstart: https://www.prisma.io/docs/getting-started/prisma-orm/quickstart/prisma-postgres
-- Branching: a dev branch in `DATABASE_URL` and a separate production branch
+- Spec: @context/features/seed-spec.md
+- Needs `bcryptjs` (+ types) for password hashing
+- Note: the spec's item types differ from the currently seeded ones (lowercase names, different icons/colors), so this overwrites them
+- Run with `npm run db:seed`; verify with `npm run test:db`
 
 ## History
 
@@ -57,3 +60,6 @@ Set up Prisma ORM with a Neon (serverless) PostgreSQL database (see @context/fea
 - Database: created and applied initial migration `20261219090458_init` to the Neon dev branch; verified all tables and migrate status
 - Database: added `prisma/seed.ts` (seeds the 7 system item types idempotently from mock-data) and ran it; added `scripts/test-db.ts` connectivity check
 - Database: added `.env.example`, gitignored generated client + `.env` (kept `.env.example`), and added `db:*` / `test:db` npm scripts; build and lint pass
+- Database: completed and merged to main
+- Seed Data: installed `bcryptjs`; rewrote `prisma/seed.ts` to seed a demo user (demo@devstash.io, bcrypt 12 rounds, emailVerified), 7 system item types (spec names/icons/colors), and 5 collections with 18 items + 20 tags; idempotent (wipes app tables first)
+- Seed Data: ran the seed and verified the data; enhanced `scripts/test-db.ts` to fetch and display the full demo dataset via Prisma relations; build and lint pass
