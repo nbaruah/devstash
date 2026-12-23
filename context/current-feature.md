@@ -2,7 +2,7 @@
 
 <!-- Feature Name -->
 
-Seed Data — demo user, system types, collections & items
+Dashboard Collections — live collection data from the database
 
 ## Status
 
@@ -14,26 +14,23 @@ Completed
 
 <!-- Goals & requirements -->
 
-Expand `prisma/seed.ts` to populate the database with sample data for development and demos (see @context/features/seed-spec.md). Existing seeded data may be overwritten.
+Replace the dummy collection data in the dashboard main area (right side) with real data from the Neon database via Prisma (see @context/features/dashboard-collections-spec.md). Keep the current design — the 6 recent-collection cards — but source the data from the database instead of `src/lib/mock-data.ts`. Do not render the items underneath yet (that comes later).
 
-- Demo user: `demo@devstash.io`, name "Demo User", password `12345678` hashed with bcryptjs (12 rounds), `isPro: false`, `emailVerified` = now
-- 7 system item types (`isSystem: true`) per the spec table: snippet (Code, #3b82f6), prompt (Sparkles, #8b5cf6), command (Terminal, #f97316), note (StickyNote, #fde047), file (File, #6b7280), image (Image, #ec4899), link (Link, #10b981)
-- Collections with items (all owned by the demo user):
-  - React Patterns — 3 TypeScript snippets
-  - AI Workflows — 3 prompts
-  - DevOps — 1 snippet, 1 command, 2 links (real URLs)
-  - Terminal Commands — 4 commands
-  - Design Resources — 4 links (real URLs)
-- Keep the seed idempotent (safe to re-run)
+- Create `src/lib/db/collections.ts` with data-fetching functions
+- Fetch collections directly in the server component
+- Derive the collection card border color from the most-used content type in that collection
+- Show small icons of all item types present in that collection
+- Keep the current design (reference `@context/screenshots/dashboard-ui-main.png` if needed)
+- Update the collection stats display
 
 ## Notes
 
 <!-- Any extra notes -->
 
-- Spec: @context/features/seed-spec.md
-- Needs `bcryptjs` (+ types) for password hashing
-- Note: the spec's item types differ from the currently seeded ones (lowercase names, different icons/colors), so this overwrites them
-- Run with `npm run db:seed`; verify with `npm run test:db`
+- Spec: @context/features/dashboard-collections-spec.md
+- Screenshot reference: @context/screenshots/dashboard-ui-main.png
+- Server component fetches directly with Prisma (per coding standards); demo user's collections are already seeded
+- Reuse `lib/item-types.ts` for type icons/colors where possible
 
 ## History
 
@@ -63,3 +60,8 @@ Expand `prisma/seed.ts` to populate the database with sample data for developmen
 - Database: completed and merged to main
 - Seed Data: installed `bcryptjs`; rewrote `prisma/seed.ts` to seed a demo user (demo@devstash.io, bcrypt 12 rounds, emailVerified), 7 system item types (spec names/icons/colors), and 5 collections with 18 items + 20 tags; idempotent (wipes app tables first)
 - Seed Data: ran the seed and verified the data; enhanced `scripts/test-db.ts` to fetch and display the full demo dataset via Prisma relations; build and lint pass
+- Seed Data: completed and merged to main
+- Dashboard Collections: documented the feature (spec @context/features/dashboard-collections-spec.md) and set status to In Progress
+- Dashboard Collections: added `src/lib/db/collections.ts` (`getRecentCollections` — item count, item types most-used first, and an accent color from the dominant type, scoped to the demo user)
+- Dashboard Collections: made `/dashboard` an async server component fetching collections via Prisma (`dynamic = "force-dynamic"`) with an empty state; reworked `CollectionCard` to show the dominant-type border color, small icon chips for all types present, and the real item count
+- Dashboard Collections: added `Code` + `StickyNote` to `lib/item-types.ts` icon map (DB type icon names); kept StatsCards/pinned/recent on mock data (items come later); verified against the Neon DB, build and lint pass

@@ -1,4 +1,5 @@
 import {
+  Code,
   Code2,
   File,
   FileText,
@@ -6,6 +7,7 @@ import {
   Link as LinkIcon,
   type LucideIcon,
   Sparkles,
+  StickyNote,
   Terminal,
 } from "lucide-react";
 
@@ -13,9 +15,11 @@ import { itemTypes, type MockItemType } from "@/lib/mock-data";
 
 /** Maps the icon name stored on each item type to its lucide component. */
 export const typeIconMap: Record<string, LucideIcon> = {
+  Code,
   Code2,
   Sparkles,
   FileText,
+  StickyNote,
   Terminal,
   File,
   Image: ImageIcon,
