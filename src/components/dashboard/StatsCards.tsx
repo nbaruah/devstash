@@ -1,6 +1,6 @@
 import { FolderHeart, FolderOpen, type LucideIcon, Star, Package } from "lucide-react";
 
-import { collections, items } from "@/lib/mock-data";
+import type { DashboardStats } from "@/lib/db/stats";
 
 interface Stat {
   label: string;
@@ -8,21 +8,17 @@ interface Stat {
   icon: LucideIcon;
 }
 
-const stats: Stat[] = [
-  { label: "Total items", value: items.length, icon: Package },
-  { label: "Collections", value: collections.length, icon: FolderOpen },
-  { label: "Favorite items", value: items.filter((i) => i.isFavorite).length, icon: Star },
-  {
-    label: "Favorite collections",
-    value: collections.filter((c) => c.isFavorite).length,
-    icon: FolderHeart,
-  },
-];
+export function StatsCards({ stats }: { stats: DashboardStats }) {
+  const cards: Stat[] = [
+    { label: "Total items", value: stats.totalItems, icon: Package },
+    { label: "Collections", value: stats.collections, icon: FolderOpen },
+    { label: "Favorite items", value: stats.favoriteItems, icon: Star },
+    { label: "Favorite collections", value: stats.favoriteCollections, icon: FolderHeart },
+  ];
 
-export function StatsCards() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {stats.map(({ label, value, icon: Icon }) => (
+      {cards.map(({ label, value, icon: Icon }) => (
         <div key={label} className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">{label}</span>
