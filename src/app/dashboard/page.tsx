@@ -5,22 +5,23 @@ import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { getRecentCollections } from "@/lib/db/collections";
+import { getPinnedItems, getRecentItems } from "@/lib/db/items";
+import { getDashboardStats } from "@/lib/db/stats";
 import { greeting } from "@/lib/format";
-import { currentUser, items } from "@/lib/mock-data";
+import { currentUser } from "@/lib/mock-data";
 
 // Reads live data from the database, so render per-request rather than
 // prerendering at build time (which has no database connection).
 export const dynamic = "force-dynamic";
 
-const recentItems = [...items]
-  .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-  .slice(0, 10);
-
-const pinnedItems = items.filter((item) => item.isPinned);
-
 export default async function DashboardPage() {
   const firstName = currentUser.name.split(" ")[0];
-  const collections = await getRecentCollections();
+  const [collections, stats, pinnedItems, recentItems] = await Promise.all([
+    getRecentCollections(),
+    getDashboardStats(),
+    getPinnedItems(),
+    getRecentItems(),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -52,7 +53,7 @@ export default async function DashboardPage() {
       </header>
 
       {/* Stats */}
-      <StatsCards />
+      <StatsCards stats={stats} />
 
       {/* Recent collections */}
       <section>

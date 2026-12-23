@@ -2,7 +2,7 @@
 
 <!-- Feature Name -->
 
-Dashboard Collections — live collection data from the database
+Dashboard Items — live pinned & recent item data from the database
 
 ## Status
 
@@ -14,22 +14,22 @@ Completed
 
 <!-- Goals & requirements -->
 
-Replace the dummy collection data in the dashboard main area (right side) with real data from the Neon database via Prisma (see @context/features/dashboard-collections-spec.md). Keep the current design — the 6 recent-collection cards — but source the data from the database instead of `src/lib/mock-data.ts`. Do not render the items underneath yet (that comes later).
+Replace the dummy item data in the dashboard main area (right side) with real data from the Neon database via Prisma (see @context/features/dashboard-items-spec.md). This covers both the pinned items and recent items sections. Keep the current look and design, but source the data from the database instead of `src/lib/mock-data.ts`.
 
-- Create `src/lib/db/collections.ts` with data-fetching functions
-- Fetch collections directly in the server component
-- Derive the collection card border color from the most-used content type in that collection
-- Show small icons of all item types present in that collection
-- Keep the current design (reference `@context/screenshots/dashboard-ui-main.png` if needed)
+- Create `src/lib/db/items.ts` with data-fetching functions
+- Fetch items directly in the server component
+- Derive the item card icon/border from the item type
+- Display item type tags and everything else currently shown (reference the screenshot if needed)
+- If there are no pinned items, render nothing in that section
 - Update the collection stats display
 
 ## Notes
 
 <!-- Any extra notes -->
 
-- Spec: @context/features/dashboard-collections-spec.md
+- Spec: @context/features/dashboard-items-spec.md
 - Screenshot reference: @context/screenshots/dashboard-ui-main.png
-- Server component fetches directly with Prisma (per coding standards); demo user's collections are already seeded
+- Server component fetches directly with Prisma (per coding standards); demo user's items are already seeded
 - Reuse `lib/item-types.ts` for type icons/colors where possible
 
 ## History
@@ -65,3 +65,9 @@ Replace the dummy collection data in the dashboard main area (right side) with r
 - Dashboard Collections: added `src/lib/db/collections.ts` (`getRecentCollections` — item count, item types most-used first, and an accent color from the dominant type, scoped to the demo user)
 - Dashboard Collections: made `/dashboard` an async server component fetching collections via Prisma (`dynamic = "force-dynamic"`) with an empty state; reworked `CollectionCard` to show the dominant-type border color, small icon chips for all types present, and the real item count
 - Dashboard Collections: added `Code` + `StickyNote` to `lib/item-types.ts` icon map (DB type icon names); kept StatsCards/pinned/recent on mock data (items come later); verified against the Neon DB, build and lint pass
+- Dashboard Collections: completed and merged to main
+- Dashboard Items: documented the feature (spec @context/features/dashboard-items-spec.md) and set status to In Progress
+- Dashboard Items: added `src/lib/db/items.ts` (`getPinnedItems`, `getRecentItems` — item + type + flattened tag names, scoped to the demo user) and `src/lib/db/stats.ts` (`getDashboardStats` — item/collection + favorite counts)
+- Dashboard Items: `/dashboard` now fetches collections, stats, pinned and recent items via `Promise.all`; reworked `ItemCard` to take the DB-backed `DashboardItem` (embedded type icon/color, type-colored border) and `StatsCards` to take real stats as props; pinned section hidden when empty
+- Dashboard Items: dropped the mock `items` import (greeting still on mock `currentUser` until auth); verified against the Neon DB (seeded items/tags/pins render, no mock data leaks), build and lint pass
+- Dashboard Items: completed
