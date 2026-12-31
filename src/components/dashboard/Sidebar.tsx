@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LayoutGrid, type LucideIcon, Plus, Settings, Sparkles } from "lucide-react";
 
 import { cn } from "cn";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getTypeIcon, typeHref } from "@/lib/item-types";
 import { collections, currentUser, itemTypes, items } from "@/lib/mock-data";
@@ -48,6 +49,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
               count={items.filter((i) => i.typeId === type.id).length}
               active={pathname === href}
               collapsed={collapsed}
+              pro={type.name === "File" || type.name === "Image"}
               onNavigate={onNavigate}
             />
           );
@@ -172,6 +174,8 @@ interface NavRowProps {
   icon?: LucideIcon;
   iconColor?: string;
   dotColor?: string;
+  /** Marks the row as a Pro-only feature (shows a "PRO" badge when expanded). */
+  pro?: boolean;
   onNavigate?: () => void;
 }
 
@@ -184,6 +188,7 @@ function NavRow({
   icon: Icon,
   iconColor,
   dotColor,
+  pro,
   onNavigate,
 }: NavRowProps) {
   return (
@@ -211,6 +216,14 @@ function NavRow({
       {!collapsed && (
         <>
           <span className="flex-1 truncate">{label}</span>
+          {pro && (
+            <Badge
+              variant="outline"
+              className="h-4 border-blue-500/30 bg-blue-500/10 px-1.5 text-[10px] font-semibold tracking-wide text-blue-400"
+            >
+              PRO
+            </Badge>
+          )}
           {count != null && (
             <span className="text-xs text-muted-foreground">{count}</span>
           )}

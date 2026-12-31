@@ -1,36 +1,34 @@
-# Current Feature
+# Current Feature: Add Pro Badge to the Sidebar
 
 <!-- Feature Name -->
 
-Dashboard Items — live pinned & recent item data from the database
+Add Pro Badge to the Sidebar — mark Files and Images item types as Pro
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Completed
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-Replace the dummy item data in the dashboard main area (right side) with real data from the Neon database via Prisma (see @context/features/dashboard-items-spec.md). This covers both the pinned items and recent items sections. Keep the current look and design, but source the data from the database instead of `src/lib/mock-data.ts`.
+Add a "PRO" badge to the Files and Images item types in the sidebar Library list, marking them as Pro-only item types.
 
-- Create `src/lib/db/items.ts` with data-fetching functions
-- Fetch items directly in the server component
-- Derive the item card icon/border from the item type
-- Display item type tags and everything else currently shown (reference the screenshot if needed)
-- If there are no pinned items, render nothing in that section
-- Update the collection stats display
+- Use the shadcn/ui Badge component
+- Add the badge next to the Files and Images entries in the sidebar
+- Keep the badge clean and subtle
+- Badge text is "PRO" (all uppercase) in blue
 
 ## Notes
 
 <!-- Any extra notes -->
 
-- Spec: @context/features/dashboard-items-spec.md
-- Screenshot reference: @context/screenshots/dashboard-ui-main.png
-- Server component fetches directly with Prisma (per coding standards); demo user's items are already seeded
-- Reuse `lib/item-types.ts` for type icons/colors where possible
+- Spec: @context/features/add-pro-badge-sidebar.md
+- Target: the `Sidebar` Library list (item types linking to `/items/TYPE`)
+- Only Files and Images item types get the badge
+- shadcn/ui Badge may need to be added if not already installed
 
 ## History
 
