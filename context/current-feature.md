@@ -1,34 +1,20 @@
-# Current Feature: Add Pro Badge to the Sidebar
+# Current Feature
 
 <!-- Feature Name -->
-
-Add Pro Badge to the Sidebar — mark Files and Images item types as Pro
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-Add a "PRO" badge to the Files and Images item types in the sidebar Library list, marking them as Pro-only item types.
-
-- Use the shadcn/ui Badge component
-- Add the badge next to the Files and Images entries in the sidebar
-- Keep the badge clean and subtle
-- Badge text is "PRO" (all uppercase) in blue
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Spec: @context/features/add-pro-badge-sidebar.md
-- Target: the `Sidebar` Library list (item types linking to `/items/TYPE`)
-- Only Files and Images item types get the badge
-- shadcn/ui Badge may need to be added if not already installed
 
 ## History
 
@@ -69,3 +55,6 @@ Add a "PRO" badge to the Files and Images item types in the sidebar Library list
 - Dashboard Items: `/dashboard` now fetches collections, stats, pinned and recent items via `Promise.all`; reworked `ItemCard` to take the DB-backed `DashboardItem` (embedded type icon/color, type-colored border) and `StatsCards` to take real stats as props; pinned section hidden when empty
 - Dashboard Items: dropped the mock `items` import (greeting still on mock `currentUser` until auth); verified against the Neon DB (seeded items/tags/pins render, no mock data leaks), build and lint pass
 - Dashboard Items: completed
+- Add Pro Badge to Sidebar: documented the feature (spec @context/features/add-pro-badge-sidebar.md) and set status to In Progress
+- Add Pro Badge to Sidebar: added the shadcn/ui `Badge` component (`src/components/ui/badge.tsx`, base-nova variant) and rendered a clean, subtle blue "PRO" badge (outline variant, `bg-blue-500/10`/`border-blue-500/30`/`text-blue-400`) next to the Files and Images item types in the `Sidebar` Library list via a new `pro` prop on `NavRow` (hidden in the collapsed rail); build and lint pass
+- Add Pro Badge to Sidebar: completed and merged to main
