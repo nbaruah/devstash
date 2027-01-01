@@ -342,8 +342,11 @@ git switch -c lesson-01-setup
 
 ## 📌 Status
 
-- In planning
-- Ready for environment setup & UI scaffolding
+- In active development
+- Dashboard UI built (sidebar, top bar, main content area) with dark mode default
+- Neon PostgreSQL + Prisma 7 set up (schema, migrations, seed data for a demo user)
+- Dashboard collections and items now render live data from the database
+- Next up: authentication (NextAuth v5) and items CRUD
 
 ---
 
