@@ -5,8 +5,15 @@ import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
+import type { SidebarData } from "@/lib/db/sidebar";
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  sidebarData,
+  children,
+}: {
+  sidebarData: SidebarData;
+  children: React.ReactNode;
+}) {
   // Desktop: collapse the sidebar to an icon rail. Mobile: open the drawer.
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -37,7 +44,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             collapsed ? "w-16" : "w-64"
           )}
         >
-          <Sidebar collapsed={collapsed} />
+          <Sidebar data={sidebarData} collapsed={collapsed} />
         </aside>
 
         {/* Mobile drawer */}
@@ -66,7 +73,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               mobileOpen ? "translate-x-0" : "-translate-x-full"
             )}
           >
-            <Sidebar onNavigate={() => setMobileOpen(false)} />
+            <Sidebar data={sidebarData} onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
 

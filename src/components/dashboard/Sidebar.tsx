@@ -8,17 +8,23 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getTypeIcon, typeHref } from "@/lib/item-types";
-import { collections, currentUser, itemTypes, items } from "@/lib/mock-data";
+import type { SidebarData } from "@/lib/db/sidebar";
+
+/** Item types that are Pro-only (matched case-insensitively against the DB name). */
+const PRO_TYPE_NAMES = new Set(["file", "image"]);
 
 interface SidebarProps {
+  /** Live sidebar data from the database (item counts, collections, user). */
+  data: SidebarData;
   /** Icon-only rail when true (desktop collapsed state). */
   collapsed?: boolean;
   /** Called after any navigation link is clicked (used to close the mobile drawer). */
   onNavigate?: () => void;
 }
 
-export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
+export function Sidebar({ data, collapsed = false, onNavigate }: SidebarProps) {
   const pathname = usePathname();
+  const { totalItems, itemTypes, collections, user } = data;
   const favoriteCollections = collections.filter((c) => c.isFavorite);
 
   return (
@@ -31,7 +37,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
           href="/dashboard"
           icon={LayoutGrid}
           label="All items"
-          count={items.length}
+          count={totalItems}
           active={pathname === "/dashboard"}
           collapsed={collapsed}
           onNavigate={onNavigate}
@@ -44,12 +50,12 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
               key={type.id}
               href={href}
               icon={getTypeIcon(type.icon)}
-              iconColor={type.color}
+              iconColor={type.color ?? undefined}
               label={type.name}
-              count={items.filter((i) => i.typeId === type.id).length}
+              count={type.count}
               active={pathname === href}
               collapsed={collapsed}
-              pro={type.name === "File" || type.name === "Image"}
+              pro={PRO_TYPE_NAMES.has(type.name.toLowerCase())}
               onNavigate={onNavigate}
             />
           );
@@ -63,7 +69,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
               <NavRow
                 key={collection.id}
                 href={`/collections/${collection.id}`}
-                dotColor={collection.color}
+                dotColor={collection.accentColor}
                 label={collection.name}
                 count={collection.itemCount}
                 active={pathname === `/collections/${collection.id}`}
@@ -82,7 +88,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
           <NavRow
             key={collection.id}
             href={`/collections/${collection.id}`}
-            dotColor={collection.color}
+            dotColor={collection.accentColor}
             label={collection.name}
             count={collection.itemCount}
             active={pathname === `/collections/${collection.id}`}
@@ -92,7 +98,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
         ))}
 
         {/* Pro upgrade card */}
-        {!collapsed && !currentUser.isPro && (
+        {!collapsed && user && !user.isPro && (
           <div className="mt-4 rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-3">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Sparkles className="size-4 text-primary" />
@@ -109,6 +115,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
       </nav>
 
       {/* User area */}
+      {user && (
       <div className="border-t border-sidebar-border p-2">
         <div
           className={cn(
@@ -117,14 +124,14 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
           )}
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-            {currentUser.initials}
+            {user.initials}
           </span>
           {!collapsed && (
             <>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{currentUser.name}</p>
+                <p className="truncate text-sm font-medium">{user.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {currentUser.isPro ? "Pro plan" : "Free plan"}
+                  {user.isPro ? "Pro plan" : "Free plan"}
                 </p>
               </div>
               <Button
@@ -139,6 +146,7 @@ export function Sidebar({ collapsed = false, onNavigate }: SidebarProps) {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }
