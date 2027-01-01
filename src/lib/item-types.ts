@@ -27,12 +27,12 @@ export const typeIconMap: Record<string, LucideIcon> = {
 };
 
 /** Resolves an item type's stored icon name to a lucide component, with a fallback. */
-export function getTypeIcon(iconName: string): LucideIcon {
-  return typeIconMap[iconName] ?? File;
+export function getTypeIcon(iconName: string | null | undefined): LucideIcon {
+  return (iconName ? typeIconMap[iconName] : undefined) ?? File;
 }
 
 /** Route segment for an item type, e.g. "Snippet" -> "/items/snippets". */
-export function typeHref(type: MockItemType): string {
+export function typeHref(type: { name: string }): string {
   return `/items/${type.name.toLowerCase()}s`;
 }
 

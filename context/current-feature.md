@@ -1,20 +1,38 @@
-# Current Feature
+# Current Feature: Sidebar Live Data
 
 <!-- Feature Name -->
+
+Sidebar Live Data — source the sidebar from the database instead of mock data
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+The dashboard main area (right side) renders real data from the Neon database, but the `Sidebar` still reads from `src/lib/mock-data.ts`. This causes user-visible inconsistencies (e.g. sidebar per-type/"All items" counts show mock totals while the main area shows the real seeded data; sidebar collections differ from DB collections; the user card shows the mock "Alex Morgan" not the seeded demo user). Replace the sidebar's mock data with live DB data, scoped to the demo user, keeping the current look and design.
+
+- Item types in the Library list show real per-type item counts from the DB
+- The "All items" row shows the real total item count
+- Favorite collections and the Collections list come from the DB (favorites via `isFavorite`)
+- The bottom user card shows the real user (name, initials, Free/Pro plan); the Pro upgrade card visibility follows the real user's plan
+- Remove the `mock-data` imports from `Sidebar`
+- Sidebar counts/collections stay consistent with what the dashboard main area shows
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Source of the finding: code-scanner review (Medium severity, sidebar/dashboard data mismatch)
+- `Sidebar` is a client component (`'use client'`, uses `usePathname`), so it cannot fetch directly — data must be fetched in a server component and passed down as props (likely via the dashboard layout/page through `DashboardShell`)
+- Reuse / extend the existing `src/lib/db/*` helpers (`collections.ts`, `stats.ts`) and add new queries as needed (e.g. per-type item counts, favorite collections, current user)
+- Per coding standards: server components fetch directly with Prisma; scope all queries to the demo user until auth lands
+- Related follow-ups from the same review, NOT in scope here unless asked: centralizing `DEMO_USER_EMAIL`, removing dead `itemTypeById`, the collections over-fetch in `getRecentCollections`
+- Item-type links (`/items/TYPE`) and collection links (`/collections/[id]`) route to pages that don't exist yet — out of scope; this feature only changes the data source, not routing
 
 ## History
 
